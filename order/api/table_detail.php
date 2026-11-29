@@ -34,7 +34,7 @@ json_response(['ok' => true, 'data' => [
         'status' => $o['status'],
         'label' => order_status_label($o['status']),
         'customer' => (string) ($o['customer_name'] ?? ''),
-        'items' => array_map(static fn (array $l): string => format_qty((string) $l['qty']) . ' × ' . line_name($l['item_name']), $o['items']),
+        'items' => array_map(static fn (array $l): string => order_line_text($l), $o['items']),
         'note' => (string) ($o['note'] ?? ''),
         'total_paise' => paise_from_decimal((string) $o['total']),
     ], $orders),

@@ -34,8 +34,9 @@ final class OrderCard
             'customer' => (string) $order['customer_name'],
             'mobile' => (string) $order['customer_mobile'],
             'items' => array_map(static fn (array $line): array => [
-                'name' => line_name($line['item_name']),
+                'name' => order_line_label($line),
                 'qty' => format_qty((string) $line['qty']),
+                'addon' => !empty($line['addon']), // shown under its line, without a quantity
             ], $order['items']),
             'total_paise' => paise_from_decimal((string) $order['total']),
             'note' => (string) ($order['note'] ?? ''),

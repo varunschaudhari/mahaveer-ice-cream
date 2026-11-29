@@ -297,7 +297,7 @@ final class TableOrderTest extends DatabaseTestCase
         Lang::set('mr');
         $bill = BillFormatter::fromSession($this->tables->findSession($sessionId), $this->tables->combinedLines($sessionId), $this->tables->sessionPayments($sessionId), false);
         self::assertSame('4', $bill['headline']);
-        self::assertSame([['name' => 'बदाम शेक (फुल)', 'qty' => '3', 'rate' => 8000, 'amount' => 24000]], $bill['lines']);
+        self::assertSame([['name' => 'बदाम शेक (फुल)', 'addon' => false, 'qty' => '3', 'rate' => 8000, 'amount' => 24000]], $bill['lines']);
         self::assertSame(0, $bill['parcel']);
 
         ob_start();

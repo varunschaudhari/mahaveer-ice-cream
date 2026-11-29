@@ -53,7 +53,7 @@ $modeLabel = static fn (string $mode): string => match ($mode) {
   <tbody>
     <?php foreach ($bill['lines'] as $line): ?>
     <tr>
-      <td><?= e($line['name']) ?></td>
+      <td<?= $line['addon'] ? ' class="receipt-addon"' : '' ?>><?= e($line['name']) ?></td>
       <td class="num"><?= e($line['qty']) ?></td>
       <td class="num"><?= e(rupees_input($line['rate'])) ?></td>
       <td class="num"><?= e(rupees_input($line['amount'])) ?></td>

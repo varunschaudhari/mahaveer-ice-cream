@@ -191,20 +191,66 @@ final class TableService
 
     /**
      * The combined bill's lines: the same item at the same price from different orders becomes
-     * one line (2 + 1 Badam Shake → 3 Badam Shake).
-     * @return list<array{item_name: string, unit_price: string, qty: string, line_total: string}>
+     * one line (2 + 1 Badam Shake → 3 Badam Shake). A line with an add-on only joins lines with the
+     * same add-on, and the add-on stays right under it (2 + 1 Badam Shake + scoop Vanilla).
+     * @return list<array{item_name: string, unit_price: string, qty: string, line_total: string, addon: ?string}>
      */
     public function combinedLines(int $sessionId): array
     {
         $stmt = $this->db->prepare(
-            "SELECT oi.item_name, oi.unit_price, SUM(oi.qty) AS qty, SUM(oi.line_total) AS line_total
+            "SELECT oi.id, oi.parent_id, oi.addon, oi.variant_id, oi.item_name, oi.unit_price, oi.qty, oi.line_total
              FROM order_items oi JOIN orders o ON o.id = oi.order_id
              WHERE o.table_session_id = ? AND o.status <> 'cancelled'
-             GROUP BY oi.variant_id, oi.item_name, oi.unit_price
-             ORDER BY MIN(oi.id)"
+             ORDER BY oi.id"
         );
         $stmt->execute([$sessionId]);
-        return $stmt->fetchAll();
+        $rows = $stmt->fetchAll();
+        $addonOf = [];
+        foreach ($rows as $row) {
+            if ($row['parent_id'] !== null) {
+                $addonOf[(int) $row['parent_id']] = $row;
+            }
+        }
+
+        $groups = [];
+        foreach ($rows as $row) {
+            if ($row['parent_id'] !== null) {
+                continue;
+            }
+            $addon = $addonOf[(int) $row['id']] ?? null;
+            $key = implode('|', [
+                $row['variant_id'], $row['item_name'], $row['unit_price'],
+                $addon['addon'] ?? '', $addon['variant_id'] ?? '', $addon['item_name'] ?? '', $addon['unit_price'] ?? '',
+            ]);
+            $groups[$key][] = [$row, $addon];
+        }
+
+        $lines = [];
+        foreach ($groups as $group) {
+            $lines[] = self::sumLines(array_column($group, 0));
+            if ($group[0][1] !== null) {
+                $lines[] = self::sumLines(array_column($group, 1));
+            }
+        }
+        return $lines;
+    }
+
+    /** Several order lines of the same thing as one bill line (quantities and amounts added). */
+    private static function sumLines(array $rows): array
+    {
+        $qty = 0;
+        $total = 0;
+        foreach ($rows as $row) {
+            $qty += decimal_to_hundredths((string) $row['qty']);
+            $total += paise_from_decimal((string) $row['line_total']);
+        }
+        return [
+            'item_name' => $rows[0]['item_name'],
+            'unit_price' => $rows[0]['unit_price'],
+            'qty' => hundredths_to_decimal($qty),
+            'line_total' => decimal_from_paise($total),
+            'addon' => $rows[0]['addon'],
+        ];
     }
 
     /** Payments of a settled visit. */

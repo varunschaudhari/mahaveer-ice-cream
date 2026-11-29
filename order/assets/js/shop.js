@@ -45,6 +45,8 @@
   var emptyEl = checkout.querySelector('[data-cart-empty]');
   var filledEl = checkout.querySelector('[data-cart-filled]');
   var addButtons = root.querySelectorAll('.add-btn');
+  var sheet = root.querySelector('[data-addon-sheet]');
+  var ADDON_TEXT = sheet ? JSON.parse(sheet.getAttribute('data-texts')) : {};
 
   function text(key, params) {
     var value = TEXT[key] || key;
@@ -84,6 +86,95 @@
 
   // ---------- cart ----------
 
+  // ---------- add-ons (SPEC §5): second flavour in the same plate, scoop on a drink ----------
+
+  function addonText(key, params) {
+    var value = ADDON_TEXT[key] || key;
+    Object.keys(params || {}).forEach(function (name) {
+      value = value.split('{' + name + '}').join(String(params[name]));
+    });
+    return value;
+  }
+
+  /** The add-on for flavour button b, or null when that flavour cannot be had now. */
+  function addonFrom(kind, variantId) {
+    var b = button(variantId);
+    if (!b || b.disabled || b.getAttribute('data-addon') !== 'flavour') {
+      return null;
+    }
+    return {
+      kind: kind,
+      variant: variantId,
+      name: b.getAttribute('data-name'),
+      label: b.getAttribute('data-label'),
+      price: parseInt(b.getAttribute('data-price'), 10)
+    };
+  }
+
+  function addonLabel(addon) {
+    return addon.kind === 'scoop'
+      ? addonText('line_scoop', { name: addon.name })
+      : addonText('line_flavour', { name: addon.name + ' (' + addon.label + ')' });
+  }
+
+  function addonKey(addon) {
+    return addon ? addon.kind + addon.variant : '';
+  }
+
+  function unitPrice(line) {
+    return line.price + (line.addon ? line.addon.price : 0);
+  }
+
+  // Asks for a flavour: kind 'scoop' (a drink) or 'flavour' (second flavour, not exceptItem).
+  // Resolves the chosen add-on, null for "No, thanks", undefined when dismissed.
+  function pickAddon(kind, exceptItem, skipText) {
+    return new Promise(function (resolve) {
+      var options = sheet.querySelector('[data-addon-options]');
+      var skip = sheet.querySelector('[data-addon-skip]');
+      sheet.querySelector('[data-addon-title]').textContent = addonText(kind === 'scoop' ? 'scoop_question' : 'choose_flavour');
+      skip.textContent = addonText(skipText);
+      options.textContent = '';
+      Array.prototype.forEach.call(root.querySelectorAll('.add-btn[data-addon="flavour"]'), function (b) {
+        if (b.disabled || b.getAttribute('data-item') === exceptItem) {
+          return;
+        }
+        var option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'addon-option';
+        option.setAttribute('data-variant', b.getAttribute('data-variant'));
+        option.innerHTML = '<strong></strong><span></span>';
+        option.querySelector('strong').textContent = b.getAttribute('data-name');
+        option.querySelector('span').textContent = '+ ' + money(parseInt(b.getAttribute('data-price'), 10));
+        options.appendChild(option);
+      });
+      function done(result) {
+        sheet.removeEventListener('click', onClick);
+        sheet.removeEventListener('cancel', onCancel);
+        sheet.close();
+        resolve(result);
+      }
+      function onClick(event) {
+        var option = event.target.closest('.addon-option');
+        if (option) {
+          done(addonFrom(kind, parseInt(option.getAttribute('data-variant'), 10)));
+        } else if (event.target.closest('[data-addon-skip]')) {
+          done(null);
+        } else if (event.target === sheet) {
+          done(undefined); // tap on the dimmed background
+        }
+      }
+      function onCancel(event) {
+        event.preventDefault();
+        done(undefined);
+      }
+      sheet.addEventListener('click', onClick);
+      sheet.addEventListener('cancel', onCancel);
+      sheet.showModal();
+    });
+  }
+
+  // ---------- cart ----------
+
   var lines = [];
   try {
     lines = (JSON.parse(read(window.sessionStorage, CART_KEY)) || []).filter(function (line) {
@@ -92,34 +183,54 @@
         return false;
       }
       line.price = parseInt(b.getAttribute('data-price'), 10); // today's price
+      line.role = b.getAttribute('data-addon') || '';
+      line.item = b.getAttribute('data-item');
+      line.addon = line.addon ? addonFrom(line.addon.kind, line.addon.variant) : null;
       return true;
     });
   } catch (e) {
     lines = [];
   }
 
-  function add(variantId, qty) {
+  function add(variantId, qty, addon) {
     var b = button(variantId);
     if (!b || b.disabled) {
       return false;
     }
-    var line = lines.filter(function (l) { return l.variant === variantId; })[0];
+    var line = lines.filter(function (l) { return l.variant === variantId && addonKey(l.addon) === addonKey(addon); })[0];
     if (line) {
       line.qty = Math.min(MAX_QTY, line.qty + qty);
     } else {
       lines.push({
         variant: variantId,
+        item: b.getAttribute('data-item'),
         name: b.getAttribute('data-name'),
         label: b.getAttribute('data-label'),
         price: parseInt(b.getAttribute('data-price'), 10),
+        role: b.getAttribute('data-addon') || '',
+        addon: addon || null,
         qty: Math.min(MAX_QTY, qty)
       });
     }
     return true;
   }
 
+  // Lines with the same item and the same add-on are one line (as the server merges them).
+  function mergeLines() {
+    var byKey = {};
+    lines = lines.filter(function (line) {
+      var key = line.variant + '|' + addonKey(line.addon);
+      if (byKey[key]) {
+        byKey[key].qty = Math.min(MAX_QTY, byKey[key].qty + line.qty);
+        return false;
+      }
+      byKey[key] = line;
+      return true;
+    });
+  }
+
   function totals() {
-    var subtotal = lines.reduce(function (sum, l) { return sum + l.price * l.qty; }, 0);
+    var subtotal = lines.reduce(function (sum, l) { return sum + unitPrice(l) * l.qty; }, 0);
     var parcel = lines.length ? PARCEL : 0;
     var exact = subtotal + parcel;
     return { subtotal: subtotal, parcel: parcel, total: Math.floor((exact + 50) / 100) * 100 };
@@ -149,8 +260,23 @@
         '<span class="checkout-line__amount"></span>';
       row.querySelector('.checkout-line__name span').textContent = line.name;
       row.querySelector('.checkout-line__name small').textContent = line.label;
+      if (line.addon) {
+        var extra = document.createElement('span');
+        extra.className = 'checkout-line__addon';
+        extra.innerHTML = '<span></span><button type="button" class="checkout-line__addon-remove" data-remove-addon>×</button>';
+        extra.querySelector('span').textContent = addonLabel(line.addon) + ' · ' + money(line.addon.price);
+        extra.querySelector('button').setAttribute('aria-label', addonText('remove'));
+        row.querySelector('.checkout-line__name').appendChild(extra);
+      } else if (sheet && (line.role === 'flavour' || line.role === 'drink')) {
+        var addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'checkout-line__add';
+        addBtn.setAttribute('data-add-addon', '');
+        addBtn.textContent = addonText(line.role === 'drink' ? 'cart_scoop' : 'cart_flavour');
+        row.querySelector('.checkout-line__name').appendChild(addBtn);
+      }
       row.querySelector('strong').textContent = line.qty;
-      row.querySelector('.checkout-line__amount').textContent = money(line.price * line.qty);
+      row.querySelector('.checkout-line__amount').textContent = money(unitPrice(line) * line.qty);
       row.setAttribute('data-index', index);
       linesEl.appendChild(row);
     });
@@ -173,7 +299,7 @@
   // Each "Add" pill shows how many of that size are already in the cart.
   function markButtons() {
     var qty = {};
-    lines.forEach(function (l) { qty[l.variant] = l.qty; });
+    lines.forEach(function (l) { qty[l.variant] = (qty[l.variant] || 0) + l.qty; });
     addButtons.forEach(function (b) {
       var n = qty[parseInt(b.getAttribute('data-variant'), 10)] || 0;
       var badge = b.querySelector('[data-qty]');
@@ -185,9 +311,19 @@
     });
   }
 
-  root.addEventListener('click', function (event) {
+  root.addEventListener('click', async function (event) {
     var b = event.target.closest('.add-btn');
-    if (b && !b.disabled && add(parseInt(b.getAttribute('data-variant'), 10), 1)) {
+    if (!b || b.disabled) {
+      return;
+    }
+    var addon = null;
+    if (sheet && b.getAttribute('data-addon') === 'drink') {
+      addon = await pickAddon('scoop', null, 'no_thanks'); // a lassi / shake: "Add a scoop?"
+      if (addon === undefined) {
+        return;
+      }
+    }
+    if (add(parseInt(b.getAttribute('data-variant'), 10), 1, addon)) {
       b.classList.add('is-added');
       window.setTimeout(function () { b.classList.remove('is-added'); }, 400);
       render();
@@ -201,7 +337,20 @@
       return;
     }
     var line = lines[parseInt(row.getAttribute('data-index'), 10)];
-    if (b.hasAttribute('data-inc')) {
+    if (b.hasAttribute('data-add-addon')) {
+      pickAddon(line.role === 'drink' ? 'scoop' : 'flavour', line.role === 'drink' ? null : line.item, 'cancel').then(function (addon) {
+        if (addon) {
+          line.addon = addon;
+          mergeLines();
+          render();
+        }
+      });
+      return;
+    }
+    if (b.hasAttribute('data-remove-addon')) {
+      line.addon = null;
+      mergeLines();
+    } else if (b.hasAttribute('data-inc')) {
       line.qty = Math.min(MAX_QTY, line.qty + 1);
     } else if (b.hasAttribute('data-dec')) {
       line.qty -= 1;
@@ -217,7 +366,11 @@
       var wanted = JSON.parse(b.getAttribute('data-reorder'));
       var missing = 0;
       wanted.forEach(function (line) {
-        if (!add(line.v, line.q)) {
+        var addon = line.a ? addonFrom(line.a.k, line.a.v) : null;
+        if (line.a && !addon) {
+          missing++; // that flavour is not available today: the item comes without it
+        }
+        if (!add(line.v, line.q, addon)) {
           missing++;
         }
       });
@@ -472,7 +625,11 @@
           mobile: mobile,
           slot: slot || '',
           note: noteInput.value.trim(),
-          lines: lines.map(function (l) { return { variant_id: l.variant, qty: l.qty }; })
+          lines: lines.map(function (l) {
+            return l.addon
+              ? { variant_id: l.variant, qty: l.qty, addon: { kind: l.addon.kind, variant_id: l.addon.variant } }
+              : { variant_id: l.variant, qty: l.qty };
+          })
         })
       });
       var data = await response.json();

@@ -37,8 +37,9 @@
       <div class="item-row__variants">
           <?php foreach ($item['variants'] as $variant): $label = lang_field($variant, 'label'); ?>
           <button type="button" class="add-btn"
-                  data-variant="<?= (int) $variant['id'] ?>" data-name="<?= e($name) ?>"
+                  data-variant="<?= (int) $variant['id'] ?>" data-name="<?= e($name) ?>" data-item="<?= (int) $item['id'] ?>"
                   data-label="<?= e($label) ?>" data-price="<?= (int) $variant['price_paise'] ?>"
+                  data-addon="<?= e($variant['addon']) ?>"
                   aria-label="<?= e($name . ' ' . $label . ' ' . money($variant['price_paise'])) ?>"
                   <?= $item['is_available'] ? '' : 'disabled' ?>>
             <span class="add-btn__label"><?= e($label) ?></span>
@@ -54,3 +55,21 @@
 </section>
 <?php endforeach; ?>
 <?php endif; ?>
+
+<?php /* Add-ons (SPEC §5): shop.js fills it with the flavours (the ice creams' Half buttons above). */ ?>
+<dialog class="addon-sheet" data-addon-sheet aria-labelledby="addon-title"
+        data-texts="<?= e(json_encode([
+            'scoop_question' => t('addon.scoop_question'),
+            'choose_flavour' => t('addon.choose_flavour'),
+            'no_thanks' => t('addon.no_thanks'),
+            'cancel' => t('common.cancel'),
+            'cart_flavour' => t('addon.cart_flavour'),
+            'cart_scoop' => t('addon.cart_scoop'),
+            'line_flavour' => t('addon.line_flavour'),
+            'line_scoop' => t('addon.line_scoop'),
+            'remove' => t('addon.remove'),
+        ], JSON_UNESCAPED_UNICODE)) ?>">
+  <h2 class="addon-sheet__title" id="addon-title" data-addon-title></h2>
+  <div class="addon-sheet__options" data-addon-options></div>
+  <button type="button" class="btn btn-secondary btn-block" data-addon-skip></button>
+</dialog>

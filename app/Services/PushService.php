@@ -192,7 +192,7 @@ final class PushService
         $id = (int) $order['id'];
         $total = money(paise_from_decimal((string) $order['total']));
         $items = static fn (): string => implode(', ', array_map(
-            static fn (array $l): string => format_qty((string) $l['qty']) . '× ' . line_name($l['item_name']),
+            static fn (array $l): string => empty($l['addon']) ? format_qty((string) $l['qty']) . '× ' . order_line_label($l) : order_line_label($l),
             array_slice($order['items'], 0, 3)
         )) . (count($order['items']) > 3 ? ' …' : '');
 

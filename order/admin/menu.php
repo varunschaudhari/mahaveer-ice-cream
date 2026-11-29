@@ -35,7 +35,7 @@ $categories = $menu->allCategories();
 $itemsByCategory = $menu->allItemsByCategory();
 $editing = $editId !== null ? $menu->findCategory($editId) : null;
 $nextSort = $categories === [] ? 1 : max(array_column($categories, 'sort_order')) + 1;
-$form = $old ?? $editing ?? ['name_mr' => '', 'name_en' => '', 'sort_order' => $nextSort, 'is_active' => 1];
+$form = $old ?? $editing ?? ['name_mr' => '', 'name_en' => '', 'sort_order' => $nextSort, 'is_active' => 1, 'addon_role' => 'none'];
 
 /** "हाफ ₹20 · फुल ₹40" from an item's active variants. */
 $priceSummary = static function (array $item): string {
@@ -72,6 +72,16 @@ view('admin_header', ['title' => t('admin.nav.menu'), 'active' => 'menu', 'user'
       <label for="c-sort"><?= e(t('menu.sort_order')) ?></label>
       <input class="input" id="c-sort" name="sort_order" type="number" min="0" max="9999" value="<?= e($form['sort_order']) ?>">
       <?= field_error($errors, 'sort_order') ?>
+    </div>
+    <div class="field">
+      <label for="c-addon"><?= e(t('menu.addon_role')) ?></label>
+      <select class="input" id="c-addon" name="addon_role">
+        <?php foreach (App\Services\MenuService::ADDON_ROLES as $role): ?>
+        <option value="<?= e($role) ?>"<?= ($form['addon_role'] ?? 'none') === $role ? ' selected' : '' ?>><?= e(t('menu.addon_role.' . $role)) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <p class="text-sm muted"><?= e(t('menu.addon_role.help')) ?></p>
+      <?= field_error($errors, 'addon_role') ?>
     </div>
   </div>
   <label class="check"><input type="checkbox" name="is_active" value="1"<?= checked($form['is_active'] ?? 0) ?>> <?= e(t('menu.active')) ?></label>

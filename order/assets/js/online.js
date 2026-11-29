@@ -93,7 +93,7 @@
 
     var items = el('ul', 'order-card__items');
     order.items.forEach(function (line) {
-      items.appendChild(el('li', '', line.qty + ' × ' + line.name));
+      items.appendChild(line.addon ? el('li', 'is-addon', line.name) : el('li', '', line.qty + ' × ' + line.name));
     });
     article.appendChild(items);
 

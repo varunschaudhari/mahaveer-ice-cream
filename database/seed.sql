@@ -30,12 +30,13 @@ INSERT INTO settings (setting_key, setting_value) VALUES
 
 INSERT INTO sequences (name, last_value) VALUES ('bill_no', 0);
 
-INSERT INTO categories (id, name_mr, name_en, sort_order) VALUES
-(1,'आईस्क्रीम','Ice Cream',1),
-(2,'लस्सी','Lassi',2),
-(3,'शेक','Shakes',3),
-(4,'कुल्फी','Kulfi',4),
-(5,'श्रीखंड','Shrikhand',5);
+-- addon_role (migration 004): Ice Cream gives the flavours, Lassi and Shakes take a scoop.
+INSERT INTO categories (id, name_mr, name_en, sort_order, addon_role) VALUES
+(1,'आईस्क्रीम','Ice Cream',1,'flavour'),
+(2,'लस्सी','Lassi',2,'drink'),
+(3,'शेक','Shakes',3,'drink'),
+(4,'कुल्फी','Kulfi',4,'none'),
+(5,'श्रीखंड','Shrikhand',5,'none');
 
 INSERT INTO items (id, category_id, name_mr, name_en, sort_order, is_active) VALUES
 (1,1,'वॅनिला','Vanilla',1,1),

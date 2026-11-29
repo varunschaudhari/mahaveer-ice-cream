@@ -398,6 +398,31 @@ function normalize_mobile(string $input): ?string
 }
 
 /** Order-line snapshot "मराठी (…) / English (…)" in the current language. */
+/**
+ * An order line's name for people. An add-on (migration 004) reads "+ गुलकंद (हाफ) · एकाच प्लेटमध्ये"
+ * or "+ स्कूप: वॅनिला". $marathi: bills and kitchen tickets, which print Marathi only.
+ */
+function order_line_label(array $line, bool $marathi = false): string
+{
+    $snapshot = (string) $line['item_name'];
+    $name = $marathi ? marathi_name($snapshot) : line_name($snapshot);
+    $addon = $line['addon'] ?? null;
+    if ($addon !== 'flavour' && $addon !== 'scoop') {
+        return $name;
+    }
+    $key = $addon === 'scoop' ? 'addon.line_scoop' : 'addon.line_flavour';
+    $pattern = $marathi ? (App\Lang::strings('mr')[$key] ?? $key) : t($key);
+    return str_replace('{name}', $name, $pattern);
+}
+
+/** "2 × Badam Shake (Full)"; an add-on line (same quantity as its line) just "+ Scoop: Vanilla". */
+function order_line_text(array $line): string
+{
+    return empty($line['addon'])
+        ? format_qty((string) $line['qty']) . ' × ' . order_line_label($line)
+        : order_line_label($line);
+}
+
 function line_name(string $snapshot): string
 {
     $pos = mb_strpos($snapshot, ' / ');

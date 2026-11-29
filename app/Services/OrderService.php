@@ -461,7 +461,7 @@ final class OrderService
 
         $ids = array_column($orders, 'id');
         $stmt = $this->db->prepare(
-            'SELECT order_id, item_name, qty FROM order_items WHERE order_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY id'
+            'SELECT order_id, item_name, qty, addon FROM order_items WHERE order_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY id'
         );
         $stmt->execute($ids);
         $lines = [];
@@ -553,16 +553,21 @@ final class OrderService
         return $stmt->fetch() ?: throw ValidationException::one('_', 'cancel.error.not_found');
     }
 
+    /** Lines from CartService::validate(); an add-on is saved linked to the line it belongs to. */
     private function insertLines(int $orderId, array $lines, array $lineTotals): void
     {
         $insert = $this->db->prepare(
-            'INSERT INTO order_items (order_id, variant_id, item_name, unit_price, qty, line_total) VALUES (?, ?, ?, ?, ?, ?)'
+            'INSERT INTO order_items (order_id, parent_id, addon, variant_id, item_name, unit_price, qty, line_total)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
+        $ids = [];
         foreach ($lines as $i => $line) {
+            $parent = $line['parent'] ?? null;
             $insert->execute([
-                $orderId, $line['variant_id'], $line['item_name'], decimal_from_paise($line['unit_paise']),
-                $line['qty'], decimal_from_paise($lineTotals[$i]),
+                $orderId, $parent === null ? null : $ids[$parent], $line['addon'] ?? null, $line['variant_id'],
+                $line['item_name'], decimal_from_paise($line['unit_paise']), $line['qty'], decimal_from_paise($lineTotals[$i]),
             ]);
+            $ids[$i] = (int) $this->db->lastInsertId();
         }
     }
 
@@ -638,16 +643,7 @@ final class OrderService
                     decimal_from_paise($totals['total']), $at, $at,
                 ]);
                 $orderId = (int) $this->db->lastInsertId();
-
-                $insertLine = $this->db->prepare(
-                    'INSERT INTO order_items (order_id, variant_id, item_name, unit_price, qty, line_total) VALUES (?, ?, ?, ?, ?, ?)'
-                );
-                foreach ($lines as $i => $line) {
-                    $insertLine->execute([
-                        $orderId, $line['variant_id'], $line['item_name'], decimal_from_paise($line['unit_paise']),
-                        $line['qty'], decimal_from_paise($totals['lines'][$i]),
-                    ]);
-                }
+                $this->insertLines($orderId, $lines, $totals['lines']);
 
                 $this->payments->record($orderId, $payments, $staffId, $now);
 
@@ -781,7 +777,7 @@ final class OrderService
     {
         $stmt = $this->db->prepare(
             'SELECT o.*, s.name AS staff_name, cu.name AS customer_name,
-                    (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS line_count
+                    (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id AND oi.parent_id IS NULL) AS line_count
              FROM orders o
              LEFT JOIN staff s ON s.id = o.staff_id
              LEFT JOIN customers cu ON cu.id = o.customer_id

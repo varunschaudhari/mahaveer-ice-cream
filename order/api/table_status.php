@@ -27,7 +27,7 @@ json_response(['ok' => true, 'data' => [
         'token' => (int) $o['token_no'],
         'status' => $o['status'],
         'label' => order_status_label($o['status']),
-        'items' => array_map(static fn (array $l): string => format_qty((string) $l['qty']) . ' × ' . line_name($l['item_name']), $o['items']),
+        'items' => array_map(static fn (array $l): string => order_line_text($l), $o['items']),
         'total_paise' => paise_from_decimal((string) $o['total']),
     ], $orders),
 ]]);

@@ -26,7 +26,7 @@ $number = table_number((string) $order['table_code']);
     <?php foreach ($order['items'] as $line): ?>
     <tr>
       <td class="kot-qty"><?= e(format_qty((string) $line['qty'])) ?> ×</td>
-      <td><?= e(marathi_name($line['item_name'])) ?></td>
+      <td<?= empty($line['addon']) ? '' : ' class="receipt-addon"' ?>><?= e(order_line_label($line, true)) ?></td>
     </tr>
     <?php endforeach; ?>
   </tbody>

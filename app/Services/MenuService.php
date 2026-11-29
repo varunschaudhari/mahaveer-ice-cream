@@ -14,6 +14,9 @@ final class MenuService
 {
     private readonly PDO $db;
 
+    /** categories.addon_role (migration 004): none, flavour (gives scoops / second flavours), drink (takes a scoop). */
+    public const ADDON_ROLES = ['none', 'flavour', 'drink'];
+
     public function __construct(?PDO $db = null)
     {
         $this->db = $db ?? Db::pdo();
@@ -43,7 +46,7 @@ final class MenuService
     {
         $onlineFilter = $onlineOnly ? 'AND i.online_enabled = 1' : '';
         $rows = $this->db->query(
-            'SELECT c.id AS c_id, c.name_mr AS c_name_mr, c.name_en AS c_name_en,
+            'SELECT c.id AS c_id, c.name_mr AS c_name_mr, c.name_en AS c_name_en, c.addon_role,
                     i.id AS i_id, i.name_mr AS i_name_mr, i.name_en AS i_name_en,
                     i.photo, i.is_available,
                     v.id AS v_id, v.label_mr, v.label_en, v.price
@@ -65,6 +68,7 @@ final class MenuService
                 'id' => $cid,
                 'name_mr' => $r['c_name_mr'],
                 'name_en' => $r['c_name_en'],
+                'addon_role' => $r['addon_role'],
                 'items' => [],
             ];
             $menu[$cid]['items'][$iid] ??= [
@@ -75,11 +79,19 @@ final class MenuService
                 'is_available' => (bool) $r['is_available'],
                 'variants' => [],
             ];
+            // Add-ons (migration 004): a flavour's first size (Half) can go into another plate or a
+            // drink; every size of a drink can take a scoop. Same rule as CartService::addonAllowed().
+            $first = $menu[$cid]['items'][$iid]['variants'] === [];
             $menu[$cid]['items'][$iid]['variants'][] = [
                 'id' => (int) $r['v_id'],
                 'label_mr' => $r['label_mr'],
                 'label_en' => $r['label_en'],
                 'price_paise' => paise_from_decimal((string) $r['price']),
+                'addon' => match ($r['addon_role']) {
+                    'flavour' => $first ? 'flavour' : '',
+                    'drink' => 'drink',
+                    default => '',
+                },
             ];
         }
 
@@ -206,10 +218,15 @@ final class MenuService
             'name_en' => trim((string) ($input['name_en'] ?? '')),
             'sort_order' => trim((string) ($input['sort_order'] ?? '0')),
             'is_active' => empty($input['is_active']) ? 0 : 1,
+            // Not sent (older forms, scripts): a new category gets none, an edit keeps its role.
+            'addon_role' => (string) ($input['addon_role'] ?? ($id === null ? 'none' : ($this->findCategory($id)['addon_role'] ?? 'none'))),
         ];
         $errors = $this->nameErrors($data);
         if (!preg_match('/^\d{1,4}$/', $data['sort_order'])) {
             $errors['sort_order'] = 'menu.error.sort_order';
+        }
+        if (!in_array($data['addon_role'], self::ADDON_ROLES, true)) {
+            $errors['addon_role'] = 'menu.error.addon_role';
         }
         if ($errors !== []) {
             throw new ValidationException($errors);
@@ -218,16 +235,16 @@ final class MenuService
 
         return Db::transaction(function () use ($id, $data, $staffId): int {
             if ($id === null) {
-                $this->db->prepare('INSERT INTO categories (name_mr, name_en, sort_order, is_active) VALUES (?, ?, ?, ?)')
-                    ->execute([$data['name_mr'], $data['name_en'], $data['sort_order'], $data['is_active']]);
+                $this->db->prepare('INSERT INTO categories (name_mr, name_en, sort_order, is_active, addon_role) VALUES (?, ?, ?, ?, ?)')
+                    ->execute([$data['name_mr'], $data['name_en'], $data['sort_order'], $data['is_active'], $data['addon_role']]);
                 $newId = (int) $this->db->lastInsertId();
                 $this->audit()->log($staffId, 'category_create', 'category', $newId, ['after' => $data]);
                 return $newId;
             }
 
             $before = $this->findCategory($id) ?? throw ValidationException::one('_', 'menu.error.not_found');
-            $this->db->prepare('UPDATE categories SET name_mr = ?, name_en = ?, sort_order = ?, is_active = ? WHERE id = ?')
-                ->execute([$data['name_mr'], $data['name_en'], $data['sort_order'], $data['is_active'], $id]);
+            $this->db->prepare('UPDATE categories SET name_mr = ?, name_en = ?, sort_order = ?, is_active = ?, addon_role = ? WHERE id = ?')
+                ->execute([$data['name_mr'], $data['name_en'], $data['sort_order'], $data['is_active'], $data['addon_role'], $id]);
             $diff = self::diff($before, $data);
             if ($diff !== []) {
                 $this->audit()->log($staffId, 'category_update', 'category', $id, $diff + ['name' => $data['name_mr']]);

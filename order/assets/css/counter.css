@@ -224,6 +224,11 @@ body.counter .login-screen {
 .cart-line__qty { min-width: 2rem; font-size: var(--text-xl); font-weight: 700; text-align: center; }
 .cart-line__amount { flex: 1; font-size: var(--text-lg); font-weight: 700; text-align: right; }
 .cart-line__controls .cart-line__remove { border-color: #F2B8B5; background: #FFF5F5; color: var(--color-danger); }
+/* Add-ons (SPEC §5): "+ Flavour" / "+ Scoop" button, and the chosen add-on under the line */
+.cart-line__add { margin-top: var(--space-1); padding: 6px var(--space-3); border: 1.5px dashed var(--c-line); border-radius: var(--radius-pill); background: #FFFFFF; color: var(--color-primary-dark); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+.cart-line__addon { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-1); padding: 4px var(--space-1) 4px var(--space-3); border-left: 3px solid var(--color-primary); color: var(--color-primary-dark); font-size: var(--text-sm); font-weight: 700; }
+.cart-line__addon-remove { min-width: 40px; min-height: 40px; border: 0; border-radius: 50%; background: #FFF5F5; color: var(--color-danger); font: inherit; font-size: var(--text-lg); cursor: pointer; }
+.order-card__items li.is-addon { margin-left: 1em; list-style: none; color: var(--color-primary-dark); font-weight: 700; }
 
 .counter-cart__footer { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--c-line); background: #FFFBF7; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: #F3EAE1; }

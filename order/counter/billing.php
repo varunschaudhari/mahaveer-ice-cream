@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 // Counter Billing tab (SPEC §9): category → item → Half/Full, cart, Dine-in/Parcel,
-// Cash / UPI / Mixed, discount (owner PIN), Save & Print.
+// Cash / UPI / Mixed, discount (owner PIN), Save & Print. Add-ons on a bill line (SPEC §5):
+// "+ Flavour" (same plate) on an ice cream Half, "+ Scoop" on a lassi / shake (data-addon).
 
 use App\Auth;
 use App\Services\MenuService;
@@ -27,6 +28,13 @@ $texts = [
     'remove_discount' => t('billing.remove_discount'),
     'discount' => t('billing.discount'),
     'remove' => t('billing.remove'),
+    'add_flavour' => t('addon.add_flavour'),
+    'add_scoop' => t('addon.add_scoop'),
+    'choose_flavour' => t('addon.choose_flavour'),
+    'choose_scoop' => t('addon.choose_scoop'),
+    'line_flavour' => t('addon.line_flavour'),
+    'line_scoop' => t('addon.line_scoop'),
+    'remove_addon' => t('addon.remove'),
 ];
 $discountReasons = [
     t('discount.reason.regular'),
@@ -61,8 +69,9 @@ view('counter_frame_start', ['user' => $user, 'active' => 'billing', 'withCart' 
       <div class="item-card__variants">
         <?php foreach ($item['variants'] as $variant): ?>
         <button type="button" class="counter-btn variant-btn"
-                data-variant="<?= (int) $variant['id'] ?>" data-name="<?= e($name) ?>"
+                data-variant="<?= (int) $variant['id'] ?>" data-name="<?= e($name) ?>" data-item="<?= (int) $item['id'] ?>"
                 data-label="<?= e(lang_field($variant, 'label')) ?>" data-price="<?= (int) $variant['price_paise'] ?>"
+                data-addon="<?= e($variant['addon']) ?>"
                 <?= $item['is_available'] ? '' : 'disabled' ?>>
           <span><?= e(lang_field($variant, 'label')) ?></span>
           <span class="variant-btn__price"><?= e(money($variant['price_paise'])) ?></span>

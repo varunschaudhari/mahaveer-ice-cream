@@ -55,6 +55,7 @@ table { width: 100%; border-collapse: collapse; }
 .receipt-items th { padding: 1mm 0; border-bottom: 1px dashed #000; font-weight: 700; text-align: left; }
 .receipt-items td { padding: 0.8mm 0; vertical-align: top; }
 .receipt-items td:first-child { padding-right: 1mm; }
+.receipt-items td.receipt-addon { padding-left: 3mm; } /* add-on under its line (SPEC §5) */
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 th.num, td.num { padding-left: 2mm; }
 

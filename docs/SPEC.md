@@ -56,6 +56,11 @@ Any order can go to `cancelled` (owner PIN needed once it is `preparing` or late
 - Parcel charge: `settings.parcel_charge` (₹5) once per takeaway order, and on counter bills when staff choose "Parcel". Never on table orders. Bulk orders: no parcel charge.
 - Discount: owner only, flat ₹ amount per order, reason required (V1 keeps it simple).
 - A variant with price 0 can never be added to any cart (placeholders for the Kulfi section).
+- **Add-ons** (client decision 2026-11-29, migration 004). An add-on is its own order line, linked to the line above it (`order_items.parent_id`, `addon`), with the same quantity; reports, stock and top flavours count it under its flavour.
+  - **Mixed plate:** an ice cream **Half** can take a second flavour's Half "in the same plate" (`addon = flavour`). Price = the two Halves added up (Vanilla ₹15 + Gulkand ₹20 = ₹35). Two flavours per plate at most; not the same flavour twice; Full plates have no second flavour. "Separate plates" = two ordinary lines, as before.
+  - **Scoop:** every size of a lassi or shake can take one scoop of any flavour (`addon = scoop`), priced at that flavour's Half (Badam Shake Full ₹80 + Vanilla scoop ₹15 = ₹95). The fixed "Lassi + Ice Cream" / "Shake + Ice Cream" items stay on the menu (client: keep both).
+  - Which categories give the flavours and which take a scoop: `categories.addon_role` (flavour / drink / none), set in admin → Menu → category "Extras". "Half" = the flavour's first sellable size. A sold-out flavour cannot be chosen. No add-ons on bulk orders.
+  - Bills, kitchen tickets, order cards and the customer's page show the add-on indented under its line: "+ गुलकंद (हाफ) · एकाच प्लेटमध्ये", "+ स्कूप: वॅनिला". On a table's combined bill a line only joins identical lines with the same add-on.
 - `total = round_to_rupee(subtotal + parcel_charge − discount)`, computed in paise. Line amounts keep exact paise (only decimal bulk quantities produce paise); the total rounds to the nearest ₹1, 50 paise and above rounding up. The difference is printed as a "Round off" line when it is not zero. It is not stored: round off = `total − (subtotal + parcel_charge − discount)`.
 
 ## 6. Takeaway ordering (customer phone)
@@ -63,7 +68,7 @@ Any order can go to `cancelled` (owner PIN needed once it is `preparing` or late
 URL: `order.mahaveericecream.in/` (takeaway QR on door/counter poster, links from the website).
 
 1. Menu by category with Half/Full or weight variants. Sold-out items greyed and not addable. Inactive items hidden.
-2. Cart stored in the browser (`sessionStorage`) until checkout. Shows subtotal, ₹5 parcel charge, total.
+2. Cart stored in the browser (`sessionStorage`) until checkout. Shows subtotal, ₹5 parcel charge, total. Add-ons (§5): tapping + on a lassi or shake asks "Add a scoop of ice cream?" (flavours with their scoop price, or "No, thanks"); in the cart an ice cream Half has "+ Another flavour in the same plate" and a lassi / shake "+ Add a scoop"; × removes an add-on. Same on the table menu (§7).
 3. Checkout: pickup slot (the earliest free slot is selected already; the customer can tap another – client decision 2026-11-27), name, mobile (10 digits, starts 6–9), optional note. Payment: "Pay at counter on pickup", or – when the shop's UPI ID is set in Settings – pay first by UPI (point 10).
 4. Pickup slots: 15-minute slots for **today only**, earliest = now + 15 min rounded up to the next slot, last slot ends 30 min before closing (so last pickup slot 9:45–10:00 PM). A slot with 10 or more active takeaway orders is full.
 5. Ordering closed outside hours: banner "दुकान बंद आहे, सकाळी 10:00 वाजता उघडेल" / "Shop closed, opens at 10:00 AM".
@@ -113,7 +118,7 @@ Opened as a Chrome app window: `chrome.exe --app=https://order.mahaveericecream.
 
 Layout (landscape, 1024×768 minimum, touch only, no hover-dependent UI):
 
-- **Billing tab:** category buttons → item grid → variant buttons (Half/Full). Cart on the right. Dine-in / Parcel toggle (every new bill starts on **Dine-in**). Payment: Cash / UPI / Mixed (split amounts), cash tendered → change shown. Save & Print → **one copy** of the bill with token prints. Big buttons (min 56 px tall).
+- **Billing tab:** category buttons → item grid → variant buttons (Half/Full). Cart on the right. A bill line of an ice cream Half has "+ Flavour" (second flavour, same plate) and a lassi / shake "+ Scoop": both open the flavour list; the add-on shows under the line with ×. Dine-in / Parcel toggle (every new bill starts on **Dine-in**). Payment: Cash / UPI / Mixed (split amounts), cash tendered → change shown. Save & Print → **one copy** of the bill with token prints. Big buttons (min 56 px tall).
 - **Online orders tab:** takeaway + table orders in arrival order, newest highlighted. Each card: token, type, table number (very large for table orders, e.g. "TABLE 4") or pickup slot, items, total, age; a slot whose window has ended while the order is still open is marked "Late". Buttons by status: Accept / Ready / Picked up (collect payment) / Served / Cancel. Pay-first orders (§6.10): a quiet dashed card "Waiting for payment until 11:41" (Payment received / Cancel), and a highlighted "Check payment" card with a beep once the customer says they paid (Payment received / Not received, each with a confirm step); a paid card shows "Paid by UPI" and Picked up goes straight to the bill.
 - **Tables tab:** 7 tiles (T7 labelled Outside). Each tile: Free / Occupied / Bill requested, running total, minutes since first order, open alerts. Tap → table detail: orders, Mark served, Move order to another table, Settle (combined bill → payment → print → table Free).
 - **Stock tab:** every item with an on/off switch for today's availability.
@@ -145,7 +150,7 @@ URL: `order.mahaveericecream.in/owner/` installable to the home screen (PWA mani
 
 URL: `order.mahaveericecream.in/admin/`. Works on the counter PC and the owner's phone.
 
-- Menu: categories, items (Marathi + English name, photo, sort order, active, online enabled), variants (labels, price, sort order). Activating an item with a ₹0 variant is refused.
+- Menu: categories (with "Extras": none / ice cream flavours / drinks that take a scoop, §5), items (Marathi + English name, photo, sort order, active, online enabled), variants (labels, price, sort order). Activating an item with a ₹0 variant is refused.
 - Settings (table `settings`): hours, last order minutes, parcel charge, slot length and capacity, minimum lead time, no-show auto-cancel minutes, no-shows before block, bulk notice days, table warning minutes, bill header/footer text, shop UPI ID and time to pay (pay-first takeaway).
 - Tables: list T1–T7, area, active, regenerate QR token, print QR stickers (A4 sheet, each sticker shows table number + QR + "Scan to order").
 - Takeaway QR poster: A4 printable.

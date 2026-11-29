@@ -71,7 +71,19 @@ view('header', ['title' => t('order.page_title'), 'css' => ['css/base.css', 'css
     <h2 class="section-label"><?= e(t('order.recent')) ?></h2>
     <ul class="recent-list">
       <?php foreach ($recent as $order):
-          $lines = array_map(static fn (array $l): array => ['v' => (int) $l['variant_id'], 'q' => (int) $l['qty']], $order['items']);
+          // Add-on lines ride on their line: {v, q, a: {k, v}} (SPEC §5).
+          $addons = [];
+          foreach ($order['items'] as $l) {
+              if (!empty($l['parent_id'])) {
+                  $addons[(int) $l['parent_id']] = ['k' => $l['addon'], 'v' => (int) $l['variant_id']];
+              }
+          }
+          $lines = [];
+          foreach ($order['items'] as $l) {
+              if (empty($l['parent_id'])) {
+                  $lines[] = ['v' => (int) $l['variant_id'], 'q' => (int) $l['qty']] + (isset($addons[(int) $l['id']]) ? ['a' => $addons[(int) $l['id']]] : []);
+              }
+          }
       ?>
       <li class="recent-order">
         <a class="recent-order__link" href="/order.php?id=<?= (int) $order['id'] ?>&amp;k=<?= e($order['order_key']) ?>">

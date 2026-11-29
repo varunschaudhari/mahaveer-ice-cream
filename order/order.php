@@ -101,7 +101,7 @@ view('header', ['title' => t('status.title', ['token' => $token]), 'css' => ['cs
     </p>
     <ul class="status-items">
       <?php foreach ($order['items'] as $line): ?>
-      <li><span><?= e(format_qty((string) $line['qty'])) ?> × <?= e(line_name($line['item_name'])) ?></span><span><?= e(money(paise_from_decimal((string) $line['line_total']))) ?></span></li>
+      <li<?= empty($line['addon']) ? '' : ' class="is-addon"' ?>><span><?= e(order_line_text($line)) ?></span><span><?= e(money(paise_from_decimal((string) $line['line_total']))) ?></span></li>
       <?php endforeach; ?>
       <?php if (!$isBulk): ?>
       <li class="muted"><span><?= e(t('billing.parcel_charge')) ?></span><span><?= e(money(paise_from_decimal((string) $order['parcel_charge']))) ?></span></li>

@@ -208,6 +208,19 @@
 .checkout-line + .checkout-line { border-top: 1px dashed var(--shop-line); }
 .checkout-line__name { display: flex; flex-direction: column; font-weight: 700; line-height: 1.3; }
 .checkout-line__name small { color: var(--shop-muted); font-size: 0.8125rem; font-weight: 400; }
+/* Add-ons (SPEC §5): the chosen add-on under the line, or the link to add one */
+.checkout-line__addon { display: flex; align-items: center; gap: var(--space-2); margin-top: 4px; color: var(--color-primary-dark); font-size: 0.8125rem; }
+.checkout-line__addon-remove { flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #FFF5F5; color: var(--color-danger); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+.checkout-line__add { align-self: flex-start; margin-top: 4px; padding: 0; border: 0; background: none; text-align: left; color: var(--color-primary-dark); font: inherit; font-size: 0.8125rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.addon-sheet { width: min(92vw, 440px); max-height: 85vh; padding: var(--space-5); border: 0; border-radius: var(--shop-radius-lg); background: #FFFFFF; color: inherit; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25); }
+.addon-sheet::backdrop { background: rgba(20, 14, 12, 0.5); }
+.addon-sheet__options:focus { outline: none; } /* Chrome focuses the scrolling list when the sheet opens */
+.addon-sheet__title { margin-bottom: var(--space-3); font-size: var(--text-lg); }
+.addon-sheet__options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); max-height: 55vh; margin-bottom: var(--space-3); overflow-y: auto; }
+.addon-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: var(--space-2) var(--space-3); border: 1.5px solid var(--shop-line); border-radius: 14px; background: #FFFFFF; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.addon-option:active { border-color: var(--color-primary); background: var(--shop-pink); }
+.addon-option strong { font-size: 0.9375rem; }
+.addon-option span { color: var(--color-primary-dark); font-size: 0.8125rem; font-weight: 700; }
 .checkout-line__qty { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--shop-pink); box-shadow: inset 0 0 0 1px var(--shop-pink-line); }
 .checkout-line__qty strong { min-width: 24px; text-align: center; }
 .qty-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--color-primary-dark); font-size: 1.125rem; font-weight: 700; line-height: 1; box-shadow: 0 1px 2px rgba(91, 45, 24, 0.12); touch-action: manipulation; }
@@ -400,6 +413,7 @@
 .status-when .muted { font-size: var(--text-sm); }
 .status-items { margin-block: var(--space-2); }
 .status-items li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 5px 0; }
+.status-items li.is-addon { padding-top: 0; padding-left: var(--space-4); color: var(--color-primary-dark); font-size: var(--text-sm); }
 .status-items__total { margin-top: var(--space-1); padding-top: var(--space-2) !important; border-top: 1px solid var(--shop-line); font-size: var(--text-lg); font-weight: 700; }
 .status-items__total span + span { color: var(--color-primary-dark); }
 .status-details > .muted { margin-top: var(--space-1); }

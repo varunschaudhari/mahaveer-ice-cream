@@ -121,6 +121,7 @@ body.owner {
 .owner-card__customer { margin: var(--space-2) 0 0; }
 .owner-card__customer a { color: var(--o-accent); font-weight: 700; text-decoration: none; }
 .owner-card__items { margin: var(--space-2) 0 0; padding-left: var(--space-5); }
+.owner-card__items li.is-addon { margin-left: 1em; list-style: none; font-weight: 700; }
 .owner-card__note { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-radius: 12px; background: var(--o-soft); font-style: italic; }
 .owner-card__total { margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: 1px dashed var(--o-line); font-size: var(--text-lg); font-weight: 700; }
 .owner-card__paid { color: var(--o-muted); font-size: var(--text-sm); font-weight: 400; }

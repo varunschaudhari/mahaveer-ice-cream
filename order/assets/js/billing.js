@@ -77,6 +77,15 @@
           return false;
         }
         line.price = parseInt(button.getAttribute('data-price'), 10);
+        line.role = button.getAttribute('data-addon') || '';
+        if (line.addon) {
+          var addonButton = variantButton(line.addon.variant);
+          if (!addonButton || addonButton.disabled) {
+            line.addon = null; // the flavour ran out meanwhile
+          } else {
+            line.addon.price = parseInt(addonButton.getAttribute('data-price'), 10);
+          }
+        }
         return true;
       });
       return saved;
@@ -93,9 +102,61 @@
 
   var state = load() || freshState();
 
+  // ---------- add-ons (SPEC §5): second flavour in the same plate, scoop on a drink ----------
+
+  function unitPrice(line) {
+    return line.price + (line.addon ? line.addon.price : 0);
+  }
+
+  function addonText(addon) {
+    return addon.kind === 'scoop'
+      ? text('line_scoop', { name: addon.name })
+      : text('line_flavour', { name: addon.name + ' (' + addon.label + ')' });
+  }
+
+  // Flavours on offer: every ice cream's Half that is not sold out (not the plate's own flavour).
+  function flavourButtons(exceptItem) {
+    return Array.prototype.filter.call(root.querySelectorAll('.variant-btn[data-addon="flavour"]'), function (b) {
+      return !b.disabled && b.getAttribute('data-item') !== exceptItem;
+    });
+  }
+
+  async function chooseAddon(line) {
+    var kind = line.role === 'drink' ? 'scoop' : 'flavour';
+    var buttons = flavourButtons(kind === 'flavour' ? String(line.item) : null);
+    var labels = buttons.map(function (b) { return b.getAttribute('data-name') + ' · ' + C.money(parseInt(b.getAttribute('data-price'), 10)); });
+    var chosen = await C.choose({ title: text(kind === 'scoop' ? 'choose_scoop' : 'choose_flavour'), options: labels });
+    var button = buttons[labels.indexOf(chosen)];
+    if (!button) {
+      return;
+    }
+    line.addon = {
+      kind: kind,
+      variant: parseInt(button.getAttribute('data-variant'), 10),
+      name: button.getAttribute('data-name'),
+      label: button.getAttribute('data-label'),
+      price: parseInt(button.getAttribute('data-price'), 10)
+    };
+    render();
+  }
+
+  // Lines with the same item and the same add-on are one line (as the server merges them).
+  function mergeLines() {
+    var byKey = {};
+    state.lines = state.lines.filter(function (line) {
+      var key = line.variant + '|' + (line.addon ? line.addon.kind + line.addon.variant : '');
+      if (byKey[key]) {
+        byKey[key].qty = Math.min(MAX_QTY, byKey[key].qty + line.qty);
+        return false;
+      }
+      byKey[key] = line;
+      return true;
+    });
+  }
+
   // Same rules as PricingService: parcel on Parcel bills, total rounded to the nearest rupee.
   function totals() {
-    var subtotal = state.lines.reduce(function (sum, line) { return sum + line.price * line.qty; }, 0);
+    var subtotal = state.lines.reduce(function (sum, line) { return sum + unitPrice(line) * line.qty; }, 0);
     var parcel = state.service === 'parcel' && state.lines.length ? PARCEL : 0;
     var discount = state.discount ? state.discount.amount : 0;
     var exact = Math.max(0, subtotal + parcel - discount);
@@ -126,8 +187,23 @@
         '  <button type="button" class="counter-btn cart-line__remove" data-remove>×</button>' +
         '</div>';
       el.querySelector('.cart-line__name').textContent = line.name + ' (' + line.label + ')';
+      if (line.addon) {
+        var addonEl = document.createElement('div');
+        addonEl.className = 'cart-line__addon';
+        addonEl.innerHTML = '<span></span><button type="button" class="cart-line__addon-remove" data-remove-addon>×</button>';
+        addonEl.querySelector('span').textContent = addonText(line.addon) + ' · ' + C.money(line.addon.price);
+        addonEl.querySelector('button').setAttribute('aria-label', text('remove_addon'));
+        el.insertBefore(addonEl, el.querySelector('.cart-line__controls'));
+      } else if (line.role === 'flavour' || line.role === 'drink') {
+        var add = document.createElement('button');
+        add.type = 'button';
+        add.className = 'cart-line__add';
+        add.setAttribute('data-add-addon', '');
+        add.textContent = text(line.role === 'drink' ? 'add_scoop' : 'add_flavour');
+        el.insertBefore(add, el.querySelector('.cart-line__controls'));
+      }
       el.querySelector('.cart-line__qty').textContent = line.qty;
-      el.querySelector('.cart-line__amount').textContent = C.money(line.price * line.qty);
+      el.querySelector('.cart-line__amount').textContent = C.money(unitPrice(line) * line.qty);
       el.querySelector('[data-remove]').setAttribute('aria-label', text('remove'));
       el.setAttribute('data-index', index);
       linesEl.appendChild(el);
@@ -185,15 +261,18 @@
       return;
     }
     var id = parseInt(button.getAttribute('data-variant'), 10);
-    var line = state.lines.filter(function (l) { return l.variant === id; })[0];
+    var line = state.lines.filter(function (l) { return l.variant === id && !l.addon; })[0];
     if (line) {
       line.qty = Math.min(MAX_QTY, line.qty + 1);
     } else {
       state.lines.push({
         variant: id,
+        item: parseInt(button.getAttribute('data-item'), 10),
         name: button.getAttribute('data-name'),
         label: button.getAttribute('data-label'),
         price: parseInt(button.getAttribute('data-price'), 10),
+        role: button.getAttribute('data-addon') || '',
+        addon: null,
         qty: 1
       });
     }
@@ -210,7 +289,14 @@
     }
     var index = parseInt(lineEl.getAttribute('data-index'), 10);
     var line = state.lines[index];
-    if (button.hasAttribute('data-inc')) {
+    if (button.hasAttribute('data-add-addon')) {
+      chooseAddon(line);
+      return;
+    }
+    if (button.hasAttribute('data-remove-addon')) {
+      line.addon = null;
+      mergeLines();
+    } else if (button.hasAttribute('data-inc')) {
       line.qty = Math.min(MAX_QTY, line.qty + 1);
     } else if (button.hasAttribute('data-dec')) {
       line.qty -= 1;
@@ -282,7 +368,11 @@
     try {
       var result = await C.api('/api/counter_bill.php', {
         order_key: state.key,
-        lines: state.lines.map(function (line) { return { variant_id: line.variant, qty: line.qty }; }),
+        lines: state.lines.map(function (line) {
+          return line.addon
+            ? { variant_id: line.variant, qty: line.qty, addon: { kind: line.addon.kind, variant_id: line.addon.variant } }
+            : { variant_id: line.variant, qty: line.qty };
+        }),
         service_type: state.service,
         payment_method: method,
         cash_paise: cashPaise || 0,

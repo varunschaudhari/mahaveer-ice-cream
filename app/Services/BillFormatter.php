@@ -100,7 +100,8 @@ final class BillFormatter
     private static function lines(array $items): array
     {
         return array_map(static fn (array $line): array => [
-            'name' => marathi_name($line['item_name']),
+            'name' => order_line_label($line, true),
+            'addon' => !empty($line['addon']),
             'qty' => format_qty((string) $line['qty']),
             'rate' => self::paise($line['unit_price']),
             'amount' => self::paise($line['line_total']),
