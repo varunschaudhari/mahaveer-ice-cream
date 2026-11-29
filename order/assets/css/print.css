@@ -41,6 +41,9 @@ p { margin: 0; }
 
 .receipt-flag { margin-bottom: 2mm; padding: 1mm; border: 2px solid #000; font-size: 16px; font-weight: 700; text-align: center; }
 .receipt-head { padding-bottom: 2mm; border-bottom: 1px dashed #000; text-align: center; }
+/* Shop logo, pure black and white (docs/brand/build_logo.ps1): 320 dots = 40 mm on the 203 dpi printer */
+.receipt-logo { display: block; width: 40mm; height: auto; margin: 0 auto 2mm; }
+.kot .receipt-logo { margin-bottom: 3.5mm; }
 .receipt-shop { font-size: 18px; font-weight: 700; }
 .receipt-shop-en { font-size: 13px; font-weight: 700; }
 

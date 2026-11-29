@@ -22,6 +22,7 @@ Use real devices: the counter PC (Chrome 109, TM-T82 printer), an Android phone 
 
 **Counter (M2)**
 - [ ] Log in with name + PIN; bill 2× Badam Shake Full + 1× Vanilla Half, Parcel, cash ₹200 → total ₹180, change ₹20; the bill prints with Marathi names and the token on top.
+- [ ] The logo on the printed bill, KOT and day summary is crisp black and white (badge solid black, "Mahavir" readable); if it prints grey or blurred, check the printer driver's graphics setting (no dithering / "Text" mode off).
 - [ ] UPI bill, Cash + UPI bill; discount with owner PIN; cancel a bill on the Today tab with owner PIN; reprint shows "DUPLICATE / प्रत".
 - [ ] Sold-out toggle on the Stock tab; the item shows sold out on the customer menu.
 - [ ] Counter on the owner's phone (admin menu → Counter): a cash bill → "Bill sent to the counter printer" on the phone → the counter PC prints it within ~5 s. Accepting a table order on the phone prints the KOT at the counter PC, never on the phone.

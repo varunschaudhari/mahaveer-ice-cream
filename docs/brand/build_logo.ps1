@@ -9,6 +9,8 @@
 #   logo-mark.png     the swirl-and-M on top        (small app bars, placeholders)
 #   favicon.png, icon-192.png, icon-512.png, icon-512-maskable.png (mark on white), badge-72.png (white mark for Android notifications)
 #   og-image.png      1200x630 link preview         (website only)
+#   logo-receipt.png  compact logo in pure black and white, 320 px wide = 40 mm on the 203 dpi
+#                     receipt printer (bills, kitchen tickets, day summary; copy to order/assets/img)
 # and the owner app's Android icons into android/app/src/main/res (launcher, adaptive foreground,
 # notification icon, splash image), one file per screen density.
 param(
@@ -211,6 +213,22 @@ public static class LogoTools
         return Place(art, width, height, width, height, Color.Transparent);
     }
 
+    // Pure black and white for the 80 mm thermal printer, which prints black only: transparent and
+    // near-white pixels (the lettering, highlights) white, every colour black. No greys, which the
+    // printer would turn into dots.
+    public static Bitmap Receipt(Bitmap art, int width)
+    {
+        int height = (int)Math.Round(art.Height * (double)width / art.Width);
+        var px = Read(Place(art, width, height, width, height, Color.Transparent));
+        for (int i = 0; i < px.Length; i++)
+        {
+            int a = (px[i] >> 24) & 0xFF, r = (px[i] >> 16) & 0xFF, g = (px[i] >> 8) & 0xFF, b = px[i] & 0xFF;
+            bool white = a < 128 || Math.Min(r, Math.Min(g, b)) > 200;
+            px[i] = white ? unchecked((int)0xFFFFFFFF) : unchecked((int)0xFF000000);
+        }
+        return Write(px, width, height);
+    }
+
     // White silhouette (Android shows notification badges as a single-colour shape).
     public static Bitmap Silhouette(Bitmap art)
     {
@@ -245,6 +263,7 @@ $mark = [LogoTools]::Crop($clean, [LogoTools]::Box($clean, $bands[0][0], $bands[
 Save-Png $clean 'mahavir-logo-transparent.png'
 Save-Png ([LogoTools]::Resize($full, 360)) 'logo.png'
 Save-Png ([LogoTools]::Resize($compact, 192)) 'logo-compact.png'
+Save-Png ([LogoTools]::Receipt($compact, 320)) 'logo-receipt.png'
 Save-Png ([LogoTools]::Resize($mark, [Math]::Min($mark.Height, 256))) 'logo-mark.png'
 Save-Png ([LogoTools]::Place($mark, 64, 64, 60, 60, [System.Drawing.Color]::Transparent)) 'favicon.png'
 $white = [System.Drawing.Color]::White

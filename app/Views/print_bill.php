@@ -27,6 +27,7 @@ $modeLabel = static fn (string $mode): string => match ($mode) {
 <?php endif; ?>
 
 <header class="receipt-head">
+  <img class="receipt-logo" src="<?= e(asset('img/logo-receipt.png')) ?>" alt="" width="320" height="223">
   <p class="receipt-shop"><?= e($shop['shop_name_mr'] ?? '') ?></p>
   <p class="receipt-shop-en"><?= e($shop['shop_name_en'] ?? '') ?></p>
   <p><?= e($shop['shop_address_mr'] ?? '') ?></p>

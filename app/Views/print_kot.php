@@ -15,6 +15,7 @@ $number = table_number((string) $order['table_code']);
 <link rel="stylesheet" href="<?= e(asset('css/print.css')) ?>">
 </head>
 <body class="receipt kot">
+<img class="receipt-logo" src="<?= e(asset('img/logo-receipt.png')) ?>" alt="" width="320" height="223">
 <p class="kot-table"><?= e(t('print.kot_table', ['n' => $number])) ?></p>
 <p class="kot-table-en">TABLE <?= e($number) ?></p>
 <div class="receipt-row">

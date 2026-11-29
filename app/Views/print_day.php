@@ -16,6 +16,7 @@ $date = DateTimeImmutable::createFromFormat('!Y-m-d', $summary['date'], new Date
 </head>
 <body class="receipt">
 <header class="receipt-head">
+  <img class="receipt-logo" src="<?= e(asset('img/logo-receipt.png')) ?>" alt="" width="320" height="223">
   <p class="receipt-shop"><?= e(lang_field($shop, 'shop_name')) ?></p>
   <p><strong><?= e(t('print.day_title')) ?></strong></p>
   <p><?= e($date->format('d/m/Y')) ?></p>

@@ -135,6 +135,7 @@ Layout (landscape, 1024×768 minimum, touch only, no hover-dependent UI):
 - **KOT** (table orders, on Accept): "TABLE 4" in 40 px+ bold, order no, time, items and quantities, note. No prices.
 - **Token slip:** included at the top of the bill; no separate slip in V1.
 - **Day summary:** date, totals by payment mode, counts by order type, cancelled bills list.
+- **Logo** (client decision 2026-11-29): the compact logo (cone + "Mahavir" badge + "Ice Cream", no tagline) at the top of bills, KOTs and the day summary, ~40 mm wide, in pure black and white (`img/logo-receipt.png`, 320 dots = 40 mm at 203 dpi, made by `docs/brand/build_logo.ps1`: the thermal printer prints black only, greys would become dots).
 
 ## 11. Owner's phone (Android, Chrome)
 
