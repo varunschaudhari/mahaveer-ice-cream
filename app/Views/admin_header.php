@@ -18,6 +18,7 @@ $otherLang = lang() === 'mr' ? 'en' : 'mr';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="<?= e(asset('js/fit-phone.js')) ?>"></script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FBF8F3">
 <title><?= e($title) ?> – <?= e(t('admin.title')) ?></title>

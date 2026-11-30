@@ -167,7 +167,8 @@ First go-live: follow `docs/GO_LIVE.md` step by step.
 1. Send `mahavir-owner-….apk` to the phone (WhatsApp, Drive or USB) and tap it. Android asks once to allow "Install unknown apps" for WhatsApp / Files: allow it, then **Install**. Play Protect may warn about an unknown app: "Install anyway".
 2. Open **Mahavir Owner** → log in → "सूचना चालू करा / Turn on notifications" → allow (Android 13+ asks for the app as well) → "Send a test".
 3. Then the same checks as above (battery Unrestricted for **Chrome**, locked-screen test, mute).
-4. An address bar at the top means the phone could not verify the app against the site. Check that `https://<order domain>/.well-known/assetlinks.json` opens and is deployed; the app still works meanwhile.
+4. Everything tiny, in a narrow column: Chrome's "Desktop site" mode is on for that phone (the app runs inside Chrome and follows it). Chrome → ⋮ → Settings → Site settings → Desktop site → off (and remove the site from its exceptions), then close and reopen the app. The owner / admin / counter pages fix this themselves: `fit-phone.js` (in the page head) zooms the page back to the phone's width and a one-line note says how to switch the setting off.
+5. An address bar at the top means the phone could not verify the app against the site. Check that `https://<order domain>/.well-known/assetlinks.json` opens and is deployed; the app still works meanwhile.
 
 **Build** (on the developer PC; needs the Android SDK in `%LOCALAPPDATA%\Android\Sdk` and a JDK 17+, e.g. `%USERPROFILE%\.jdks\temurin-21`):
 ```bash

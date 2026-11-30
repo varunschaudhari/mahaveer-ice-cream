@@ -994,4 +994,7 @@ return [
     'menu.addon_role.drink' => 'Drinks that take a scoop',
     'menu.addon_role.help' => 'Ice cream flavours: a Half can share a plate with another flavour, and each flavour is offered as a scoop (at its Half price). Drinks: every lassi / shake gets “+ scoop”.',
     'menu.error.addon_role' => 'Choose one of the options.',
+
+    // Owner app on a phone in Chrome's "Desktop site" mode (app-nav.js)
+    'app.desktop_mode' => 'Chrome\'s "Desktop site" is on for this phone, so the page has adjusted itself. To switch it off: Chrome → ⋮ → Settings → Site settings → Desktop site.',
 ];

@@ -122,3 +122,7 @@ body.nav-open .nav-drawer .admin-bar { transform: none; visibility: visible; box
   .admin-bar, .app-topbar, .app-scrim { display: none !important; }
   body.has-nav { padding-left: 0; }
 }
+
+/* Phone in Chrome's "Desktop site" mode: fit-phone.js zoomed the page back to phone size; one line on how to switch it off */
+.desktop-mode-hint { display: none; margin: 0; padding: 6px 16px; border-bottom: 1px solid #F3D58A; background: #FFF8E1; color: #6D4C00; font-size: 0.8125rem; line-height: 1.35; }
+.is-desktop-mode .desktop-mode-hint { display: block; }

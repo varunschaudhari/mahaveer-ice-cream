@@ -42,6 +42,8 @@ $brand = static function () use ($shopName, $tag): void { ?>
     </a>
 <?php };
 ?>
+<?php /* Shown (app-nav.css) when fit-phone.js has zoomed a page that Chrome's "Desktop site" mode made tiny. */ ?>
+<p class="desktop-mode-hint"><?= e(t('app.desktop_mode')) ?></p>
 <?php if ($topbar): ?>
 <div class="app-topbar">
   <button type="button" class="app-topbar__menu" data-nav-open aria-controls="app-nav" aria-expanded="false" aria-label="<?= e(t('nav.open_menu')) ?>"><?= icon('menu', 24) ?></button>

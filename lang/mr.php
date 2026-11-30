@@ -996,4 +996,7 @@ return [
     'menu.addon_role.drink' => 'स्कूप टाकता येणारी पेये',
     'menu.addon_role.help' => 'आईस्क्रीम फ्लेवर: हाफ प्लेटमध्ये दुसरा फ्लेवर घेता येतो, आणि प्रत्येक फ्लेवर स्कूप म्हणून मिळतो (हाफच्या किमतीत). पेये: प्रत्येक लस्सी / शेकमध्ये “+ स्कूप”.',
     'menu.error.addon_role' => 'एक पर्याय निवडा.',
+
+    // Owner app on a phone in Chrome's "Desktop site" mode (app-nav.js)
+    'app.desktop_mode' => 'या फोनवर Chrome चे "Desktop site" चालू आहे, म्हणून पानाने स्वतःला जुळवून घेतले आहे. बंद करण्यासाठी: Chrome → ⋮ → Settings → Site settings → Desktop site.',
 ];

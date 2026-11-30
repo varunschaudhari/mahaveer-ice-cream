@@ -9,6 +9,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="<?= e(asset('js/fit-phone.js')) ?>"></script>
 <?= csrf_meta() ?>
 <title><?= e($title) ?></title>
 <link rel="stylesheet" href="<?= e(asset('css/base.css')) ?>">

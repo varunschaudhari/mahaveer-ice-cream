@@ -38,6 +38,7 @@ $shopName = lang_field(Settings::all(), 'shop_name');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="<?= e(asset('js/fit-phone.js')) ?>"></script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#FBF8F3">
 <?= csrf_meta() ?>
