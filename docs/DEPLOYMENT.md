@@ -190,6 +190,17 @@ export JAVA_HOME="$USERPROFILE/.jdks/temurin-21"                            # Gi
 - Keep a copy of both somewhere safe (password manager, pen drive). Without them no update can be installed over the existing app: it would have to be uninstalled and set up again.
 - `order/.well-known/assetlinks.json` holds the key's SHA-256 fingerprint (`keytool -list -v -keystore … -alias mahavir-owner`). The same file serves staging and production, because both use the `order/` folder. A new key means a new fingerprint in that file.
 
+### 7c. WhatsApp Cloud API – owner setup (planned, SPEC §17)
+
+Done by the owner (or with him) in Meta, before the automatic messages are built:
+1. **Business portfolio for the shop** (business.facebook.com): "Mahavir Ice Cream" / the registered firm. Start **business verification** (GST or Udyam documents); unverified senders have a low daily limit of new customers.
+2. In the existing Meta developer account: **Create App → Business → WhatsApp**, owned by the shop's portfolio (the temple's app "Mangal Grah Mandir Messages" stays as it is).
+3. **Phone number = the shop's WhatsApp Business number, with coexistence** (the WhatsApp Business app keeps working on the phone, the API sends the order messages). Coexistence is onboarded through Meta's **Embedded Signup**. Check first, in the new app's WhatsApp setup, whether coexistence is offered for this number. Guides say it may need: WhatsApp Business app 2.24.17+, the number in active use for 7+ days, and onboarding through a Meta Tech Provider / Solution Partner (a WhatsApp account first created from a developer app may not qualify). If it is not offered: use a partner that supports coexistence, or a separate number for the API.
+4. Display name **"Mahavir Ice Cream"** (Meta approves it).
+5. **System user** in Business settings with `whatsapp_business_messaging` permission → permanent access token. The developer puts the token, the phone number id and the app secret into the server's `config.php` (never in git).
+6. **Templates** (Utility, Marathi + English) as the developer supplies them; Meta approval usually takes hours.
+7. Payment method in WhatsApp Manager (per-message billing).
+
 ## 8. Website go-live checks (M8)
 
 - [ ] Owner content in admin → Website content: About text (mr/en), gallery photos (the first visible photo is the home page photo). Until then the pages show "coming soon" placeholders (`TODO: owner content` in the code marks each one).

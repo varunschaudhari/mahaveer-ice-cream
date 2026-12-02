@@ -62,6 +62,10 @@ view('header', ['title' => t('order.page_title'), 'css' => ['css/base.css', 'css
         <li><span class="hero-steps__n">3</span><?= e(t(App\Services\UpiService::enabled() ? 'order.step_pay_upi' : 'order.step_pay')) ?></li>
       </ol>
       <a class="party-link" href="/bulk.php"><?= e(t('bulk.link')) ?></a>
+      <?php $whatsapp = App\Services\SiteService::whatsappUrl(Settings::all(), t('whatsapp.menu_text')); ?>
+      <?php if ($whatsapp !== null): ?>
+      <a class="party-link whatsapp-link" href="<?= e($whatsapp) ?>" rel="noopener"><?= icon('chat', 18) ?> <?= e(t('whatsapp.chat_menu')) ?></a>
+      <?php endif; ?>
     </div>
     <div class="shop-hero__art" aria-hidden="true"><img src="/assets/img/logo-compact.png" width="275" height="192" alt=""></div>
   </section>

@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use App\Services\BulkService;
 use App\Services\OrderService;
+use App\Services\SiteService;
 use App\Services\UpiService;
 use App\Settings;
 
@@ -136,6 +137,10 @@ view('header', ['title' => t('status.title', ['token' => $token]), 'css' => ['cs
       <?= e(t('status.questions')) ?>
       <a class="status-phone" href="tel:<?= e(preg_replace('/[^\d+]/', '', $shop['shop_phone'] ?? '')) ?>"><?= e($shop['shop_phone'] ?? '') ?></a>
     </p>
+    <?php $whatsapp = SiteService::whatsappUrl($shop, t('whatsapp.order_text', ['token' => $token, 'date' => $pickup->format('d/m')])); ?>
+    <?php if ($whatsapp !== null): ?>
+    <a class="btn btn-secondary btn-block whatsapp-btn" href="<?= e($whatsapp) ?>" rel="noopener"><?= icon('chat', 20) ?><span><?= e(t('whatsapp.chat_order')) ?></span></a>
+    <?php endif; ?>
   </div>
 </section>
 <script src="<?= e(asset('js/status.js')) ?>"></script>

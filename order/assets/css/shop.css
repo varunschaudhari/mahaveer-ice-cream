@@ -473,3 +473,8 @@
 @media (prefers-reduced-motion: reduce) {
   .shop-body *, .shop-body *::before, .shop-body *::after { animation: none !important; transition: none !important; }
 }
+
+/* Chat with the shop on WhatsApp (link with the message written in; no API) */
+.whatsapp-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); border-color: #25D366; color: #128C4A; }
+.whatsapp-link { display: inline-flex; align-items: center; gap: 6px; margin-left: var(--space-4); color: #128C4A; }
+.whatsapp-link svg, .whatsapp-btn svg { flex-shrink: 0; }

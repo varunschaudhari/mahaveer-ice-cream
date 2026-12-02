@@ -178,7 +178,7 @@ return [
     'settings.help.noshow_after_mins' => 'पिकअप स्लॉट संपल्यानंतर इतक्या मिनिटांनी ऑर्डर "आला नाही" होते.',
     'settings.help.noshow_block_count' => 'इतक्या वेळा ऑर्डर घ्यायला न आलेला मोबाइल नंबर ऑनलाइन ऑर्डर करू शकणार नाही.',
     'settings.help.table_unsettled_mins' => 'पहिल्या ऑर्डरनंतर इतका वेळ बिल न झाल्यास काउंटरवर इशारा दिसतो.',
-    'settings.help.whatsapp_number' => '10 अंकी मोबाइल नंबर. रिकामे ठेवल्यास वेबसाइटवर WhatsApp बटण दिसणार नाही.',
+    'settings.help.whatsapp_number' => '10 अंकी मोबाइल नंबर. वेबसाइट, टेकअवे मेन्यू आणि ग्राहकाच्या ऑर्डर पानावर WhatsApp बटण म्हणून दिसतो. रिकामे ठेवल्यास बटण दिसणार नाही.',
     'settings.help.google_maps_url' => 'वेबसाइटच्या पत्ता पानावर दिसेल. https:// ने सुरू होणारी लिंक.',
     'settings.saved' => '{n} सेटिंग जतन झाल्या.',
     'settings.no_changes' => 'काहीही बदलले नाही.',
@@ -999,4 +999,10 @@ return [
 
     // Owner app on a phone in Chrome's "Desktop site" mode (app-nav.js)
     'app.desktop_mode' => 'या फोनवर Chrome चे "Desktop site" चालू आहे, म्हणून पानाने स्वतःला जुळवून घेतले आहे. बंद करण्यासाठी: Chrome → ⋮ → Settings → Site settings → Desktop site.',
+
+    // Chat with the shop on WhatsApp (link, no API)
+    'whatsapp.chat_order' => 'WhatsApp वर दुकानाशी बोला',
+    'whatsapp.chat_menu' => 'प्रश्न? WhatsApp करा',
+    'whatsapp.order_text' => 'नमस्कार, माझ्या टोकन {token} ({date}) च्या ऑर्डरबद्दल: ',
+    'whatsapp.menu_text' => 'नमस्कार महावीर आईस्क्रीम, ',
 ];

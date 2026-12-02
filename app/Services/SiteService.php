@@ -328,10 +328,16 @@ final class SiteService
         return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query);
     }
 
-    /** WhatsApp chat link, or null while no number is set (the button stays hidden). */
-    public static function whatsappUrl(array $settings): ?string
+    /**
+     * WhatsApp chat link, or null while no number is set (the button stays hidden). $text is
+     * written into the chat for the customer, who still presses Send (no WhatsApp API needed).
+     */
+    public static function whatsappUrl(array $settings, string $text = ''): ?string
     {
         $number = preg_replace('/\D/', '', (string) ($settings['whatsapp_number'] ?? ''));
-        return preg_match('/^[6-9]\d{9}$/', $number) ? 'https://wa.me/91' . $number : null;
+        if (!preg_match('/^[6-9]\d{9}$/', $number)) {
+            return null;
+        }
+        return 'https://wa.me/91' . $number . ($text === '' ? '' : '?text=' . rawurlencode($text));
     }
 }

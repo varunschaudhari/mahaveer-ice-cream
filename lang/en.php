@@ -176,7 +176,7 @@ return [
     'settings.help.noshow_after_mins' => 'A takeaway order becomes a no-show this many minutes after its slot ends.',
     'settings.help.noshow_block_count' => 'A mobile number with this many no-shows can no longer order online.',
     'settings.help.table_unsettled_mins' => 'The counter warns when a table has not paid this long after its first order.',
-    'settings.help.whatsapp_number' => '10-digit mobile number. Leave empty to hide the WhatsApp button on the website.',
+    'settings.help.whatsapp_number' => '10-digit mobile number. Shown as a WhatsApp chat button on the website, the takeaway menu and the customer\'s order page. Leave empty to hide it.',
     'settings.help.google_maps_url' => 'Shown on the website location page. Must start with https://',
     'settings.saved' => '{n} setting(s) saved.',
     'settings.no_changes' => 'Nothing changed.',
@@ -997,4 +997,10 @@ return [
 
     // Owner app on a phone in Chrome's "Desktop site" mode (app-nav.js)
     'app.desktop_mode' => 'Chrome\'s "Desktop site" is on for this phone, so the page has adjusted itself. To switch it off: Chrome → ⋮ → Settings → Site settings → Desktop site.',
+
+    // Chat with the shop on WhatsApp (link, no API)
+    'whatsapp.chat_order' => 'Chat with the shop on WhatsApp',
+    'whatsapp.chat_menu' => 'Questions? WhatsApp us',
+    'whatsapp.order_text' => 'Hello, about my order token {token} ({date}): ',
+    'whatsapp.menu_text' => 'Hello Mahavir Ice Cream, ',
 ];

@@ -218,3 +218,14 @@ Content still to come from the owner: logo file, photos, founding year and famil
 - Palette: paper `#FBF8F3`, ink `#1F1A17` (main buttons), muted `#7D746D`, hairlines `#E8E1D8`, one accent in logo pink: `#D81B7F` (a shade deeper than the logo's `#F8208F`, so text passes contrast). Pastels from the logo colours behind photos (pink, yellow, lime, sky blue, purple, vanilla). Headings in Martel (serif, self-hosted), body in Noto Sans Devanagari.
 - The counter keeps its own high-contrast till colours (magenta / green Cash / purple UPI) and only uses the logo mark.
 - Keep colours as CSS custom properties so they can change in one place.
+
+## 17. WhatsApp (client decision 2026-12-02)
+
+**Now (no API, free):** a "Chat with the shop on WhatsApp" link on the takeaway menu and on the customer's order page (with "about my order token N (date)" written in), next to the existing website button. Uses `settings.whatsapp_number`; hidden while it is empty. The customer presses Send in their own WhatsApp.
+
+**Planned (WhatsApp Cloud API, direct with Meta – not built yet; waits for the owner's Meta setup and approval of a message-log migration):**
+- Sender: the shop's own WhatsApp Business number, display name "Mahavir Ice Cream", under the shop's own Meta business portfolio – not the temple's ("Mangal Grah Mandir Messages" / Mangalgrah Seva Sanstha), which stays untouched. The number keeps working in the WhatsApp Business app through Meta's "coexistence" onboarding (Embedded Signup) – to be confirmed for a self-built app (DEPLOYMENT §7c).
+- Automatic messages to the customer (approved utility templates, Marathi + English): order confirmed (UPI payment confirmed / order accepted: token, pickup slot, order link), order ready, bill after pickup / table settled (bill no, total, link), bulk order approved (advance to pay).
+- Consent: a checkbox at checkout and on the table / bulk forms, "Send my order updates on WhatsApp", ticked by default. Counter walk-in bills have no mobile number: no message.
+- Sent after the reply (like owner push), logged (status, error) so nothing goes twice; admin → Settings: WhatsApp on/off and "Send a test". Token, phone number id and app secret only in the server's `config.php`.
+- Cost: Meta charges per delivered utility template (roughly ₹0.11–0.15 each in India per third-party guides, 2026); check the rate card in WhatsApp Manager.

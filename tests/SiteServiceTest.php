@@ -233,6 +233,11 @@ final class SiteServiceTest extends DatabaseTestCase
 
         self::assertNull(SiteService::whatsappUrl($settings), 'hidden while no number is set');
         self::assertSame('https://wa.me/919822000000', SiteService::whatsappUrl(['whatsapp_number' => '9822000000']));
+        // Message written into the chat (customer's order page): spaces and Marathi encoded for the link.
+        self::assertSame(
+            'https://wa.me/919822000000?text=' . rawurlencode('टोकन 42 & more'),
+            SiteService::whatsappUrl(['whatsapp_number' => '9822000000'], 'टोकन 42 & more')
+        );
     }
 
     public function testMapEmbedCodeFromGoogle(): void
